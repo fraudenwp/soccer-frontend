@@ -40,16 +40,20 @@ export function apiPatch<T>(path: string, body: unknown): Promise<T> {
   });
 }
 
-export async function apiDelete(path: string): Promise<void> {
+export async function apiDelete<T = void>(path: string, body?: unknown): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
       ...(API_KEY ? { "X-API-Key": API_KEY } : {}),
     },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) {
     const detail = await res.text().catch(() => res.statusText);
     throw new Error(`API ${res.status}: ${detail}`);
   }
+  // Return parsed JSON if there's a response body, otherwise undefined
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }

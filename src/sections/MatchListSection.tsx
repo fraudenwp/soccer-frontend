@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { deleteMatch, listMatches } from "src/actions/matches";
+import { deleteAllMatches, deleteMatch, deleteMatchesBulk, listMatches } from "src/actions/matches";
 import { DeleteMatchButton } from "src/components/DeleteMatchButton";
 import type { MatchListItem } from "src/types/api";
 
@@ -73,18 +73,28 @@ export function MatchListSection() {
   const deleteSelected = async () => {
     if (selectedIds.size === 0) return;
     setBulkDeleting(true);
-    await Promise.allSettled([...selectedIds].map((id) => deleteMatch(id)));
-    setBulkDeleting(false);
-    exitSelecting();
-    fetchMatches();
+    try {
+      await deleteMatchesBulk([...selectedIds]);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setBulkDeleting(false);
+      exitSelecting();
+      fetchMatches();
+    }
   };
 
   const deleteAll = async () => {
     setBulkDeleting(true);
-    await Promise.allSettled(matches.map((m) => deleteMatch(m.id)));
-    setBulkDeleting(false);
-    setConfirmDeleteAll(false);
-    fetchMatches();
+    try {
+      await deleteAllMatches();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setBulkDeleting(false);
+      setConfirmDeleteAll(false);
+      fetchMatches();
+    }
   };
 
   const allSelected = matches.length > 0 && selectedIds.size === matches.length;

@@ -1,6 +1,8 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from "src/lib/api-client";
 import type {
   AnalysisRecord,
+  BulkDeleteRequest,
+  BulkDeleteResponse,
   MatchCreate,
   MatchDetail,
   MatchListItem,
@@ -44,4 +46,13 @@ export function analyzeForMatch(
 
 export function deleteMatch(id: number): Promise<void> {
   return apiDelete(`/matches/${id}`);
+}
+
+export function deleteMatchesBulk(ids: number[]): Promise<BulkDeleteResponse> {
+  const body: BulkDeleteRequest = { ids };
+  return apiPost<BulkDeleteResponse>("/matches/bulk", body);
+}
+
+export function deleteAllMatches(): Promise<BulkDeleteResponse> {
+  return apiDelete<BulkDeleteResponse>("/matches/all");
 }

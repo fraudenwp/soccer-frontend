@@ -132,6 +132,22 @@ export interface MatchListItem {
   created_at: string;
 }
 
+export interface DeleteMatchResponse {
+  match_id: number;
+  deleted_predictions: number;
+  deleted_analyses: number;
+}
+
+export interface BulkDeleteRequest {
+  ids: number[];
+}
+
+export interface BulkDeleteResponse {
+  deleted_matches: number;
+  deleted_predictions: number;
+  deleted_analyses: number;
+}
+
 export interface MatchDetail {
   id: number;
   home_team_id: number;
