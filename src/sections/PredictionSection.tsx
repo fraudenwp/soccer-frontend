@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { analyzeMatch } from "src/actions/analyze";
 import { predictMatch } from "src/actions/predict";
+import { getTeams } from "src/actions/teams";
 import type {
   AnalyzeResponse,
   BetRecommendation,
@@ -20,24 +21,27 @@ const CONFIDENCE_COLORS: Record<ConfidenceLevel, string> = {
   Düşük: "bg-red-900 text-red-300 border-red-700",
 };
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-interface Props {
-  teams: TeamInfo[];
-}
-
 // ── PredictionSection ─────────────────────────────────────────────────────────
 
-export function PredictionSection({ teams }: Props) {
-  const [homeId, setHomeId] = useState<number>(teams[0]?.team_id ?? 0);
-  const [awayId, setAwayId] = useState<number>(
-    teams[1]?.team_id ?? teams[0]?.team_id ?? 0
-  );
+export function PredictionSection() {
+  const [teams, setTeams] = useState<TeamInfo[]>([]);
+  const [homeId, setHomeId] = useState<number>(0);
+  const [awayId, setAwayId] = useState<number>(0);
   const [prediction, setPrediction] = useState<PredictResponse | null>(null);
   const [analysis, setAnalysis] = useState<AnalyzeResponse | null>(null);
   const [isPredicting, setIsPredicting] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getTeams()
+      .then((res) => {
+        setTeams(res.teams);
+        setHomeId(res.teams[0]?.team_id ?? 0);
+        setAwayId(res.teams[1]?.team_id ?? res.teams[0]?.team_id ?? 0);
+      })
+      .catch(() => setError("Takım listesi yüklenemedi."));
+  }, []);
 
   const homeTeamName =
     teams.find((t) => t.team_id === homeId)?.name.replace(/_/g, " ") ?? "";
