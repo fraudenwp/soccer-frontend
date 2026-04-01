@@ -1,5 +1,9 @@
-import type { MatchListItem } from "src/types/api";
+"use client";
+
+import { useEffect, useState } from "react";
+import { listMatches } from "src/actions/matches";
 import { DeleteMatchButton } from "src/components/DeleteMatchButton";
+import type { MatchListItem } from "src/types/api";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -23,20 +27,42 @@ const RESULT_COLORS: Record<string, string> = {
 
 // ── MatchListSection ──────────────────────────────────────────────────────────
 
-interface Props {
-  matches: MatchListItem[];
-}
+export function MatchListSection() {
+  const [matches, setMatches] = useState<MatchListItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
-export function MatchListSection({ matches }: Props) {
+  const fetchMatches = () => {
+    setLoading(true);
+    listMatches()
+      .then(setMatches)
+      .catch(() => setMatches([]))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    fetchMatches();
+  }, []);
+
   return (
     <section className="bg-gray-950 px-6 py-12">
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold text-white">Son Maçlar</h2>
-          <span className="text-sm text-gray-500">{matches.length} maç</span>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-gray-500">{matches.length} maç</span>
+            <button
+              onClick={fetchMatches}
+              disabled={loading}
+              className="rounded-lg border border-gray-700 px-3 py-1 text-xs text-gray-400 transition-colors hover:text-white disabled:opacity-40"
+            >
+              {loading ? "Yükleniyor…" : "Yenile"}
+            </button>
+          </div>
         </div>
 
-        {matches.length === 0 ? (
+        {loading && matches.length === 0 ? (
+          <LoadingState />
+        ) : matches.length === 0 ? (
           <EmptyState />
         ) : (
           <div className="space-y-3">
