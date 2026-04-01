@@ -67,7 +67,7 @@ export function MatchListSection() {
         ) : (
           <div className="space-y-3">
             {matches.map((match) => (
-              <MatchCard key={match.id} match={match} />
+              <MatchCard key={match.id} match={match} onDeleted={fetchMatches} />
             ))}
           </div>
         )}
@@ -78,7 +78,7 @@ export function MatchListSection() {
 
 // ── MatchCard ─────────────────────────────────────────────────────────────────
 
-function MatchCard({ match }: { match: MatchListItem }) {
+function MatchCard({ match, onDeleted }: { match: MatchListItem; onDeleted: () => void }) {
   const statusLabel =
     STATUS_LABELS[match.status] ?? match.status;
   const statusColor =
@@ -100,7 +100,7 @@ function MatchCard({ match }: { match: MatchListItem }) {
           >
             {statusLabel}
           </span>
-          <DeleteMatchButton matchId={match.id} />
+          <DeleteMatchButton matchId={match.id} onDeleted={onDeleted} />
         </div>
       </div>
 

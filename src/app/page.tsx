@@ -1,28 +1,24 @@
 import { checkHealth } from "src/actions/health";
-import { listMatches } from "src/actions/matches";
 import { HeroSection } from "src/sections/HeroSection";
 import { MatchListSection } from "src/sections/MatchListSection";
 import { PredictionSection } from "src/sections/PredictionSection";
 import { TasksSection } from "src/sections/TasksSection";
-import type { HealthResponse, MatchListItem } from "src/types/api";
+import type { HealthResponse } from "src/types/api";
 
 export default async function Home() {
-  const [healthResult, matchesResult] = await Promise.allSettled([
-    checkHealth(),
-    listMatches(),
-  ]);
-
-  const health: HealthResponse | null =
-    healthResult.status === "fulfilled" ? healthResult.value : null;
-  const matches: MatchListItem[] =
-    matchesResult.status === "fulfilled" ? matchesResult.value : [];
+  let health: HealthResponse | null = null;
+  try {
+    health = await checkHealth();
+  } catch {
+    // health endpoint is public, failure is non-critical
+  }
 
   return (
     <main className="min-h-screen bg-gray-950">
       <HeroSection health={health} />
       <PredictionSection />
       <TasksSection />
-      <MatchListSection matches={matches} />
+      <MatchListSection />
     </main>
   );
 }

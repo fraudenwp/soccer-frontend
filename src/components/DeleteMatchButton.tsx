@@ -1,15 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { deleteMatch } from "src/actions/matches";
 
 interface Props {
   matchId: number;
+  onDeleted: () => void;
 }
 
-export function DeleteMatchButton({ matchId }: Props) {
-  const router = useRouter();
+export function DeleteMatchButton({ matchId, onDeleted }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -17,7 +16,7 @@ export function DeleteMatchButton({ matchId }: Props) {
     setLoading(true);
     try {
       await deleteMatch(matchId);
-      router.refresh();
+      onDeleted();
     } catch (err) {
       console.error(err);
       setLoading(false);
