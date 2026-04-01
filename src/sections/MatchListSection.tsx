@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { listMatches } from "src/actions/matches";
+import { deleteMatch, listMatches } from "src/actions/matches";
 import { DeleteMatchButton } from "src/components/DeleteMatchButton";
 import type { MatchListItem } from "src/types/api";
 
@@ -31,6 +31,14 @@ export function MatchListSection() {
   const [matches, setMatches] = useState<MatchListItem[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // selection mode
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+
+  // bulk delete confirmation
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+
   const fetchMatches = () => {
     setLoading(true);
     listMatches()
@@ -43,23 +51,129 @@ export function MatchListSection() {
     fetchMatches();
   }, []);
 
+  const toggleSelect = (id: number) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+  const selectAll = () =>
+    setSelectedIds(new Set(matches.map((m) => m.id)));
+
+  const clearSelection = () => setSelectedIds(new Set());
+
+  const exitSelecting = () => {
+    setSelecting(false);
+    clearSelection();
+    setConfirmDeleteAll(false);
+  };
+
+  const deleteSelected = async () => {
+    if (selectedIds.size === 0) return;
+    setBulkDeleting(true);
+    await Promise.allSettled([...selectedIds].map((id) => deleteMatch(id)));
+    setBulkDeleting(false);
+    exitSelecting();
+    fetchMatches();
+  };
+
+  const deleteAll = async () => {
+    setBulkDeleting(true);
+    await Promise.allSettled(matches.map((m) => deleteMatch(m.id)));
+    setBulkDeleting(false);
+    setConfirmDeleteAll(false);
+    fetchMatches();
+  };
+
+  const allSelected = matches.length > 0 && selectedIds.size === matches.length;
+
   return (
     <section className="bg-gray-950 px-6 py-12">
       <div className="mx-auto max-w-3xl space-y-6">
-        <div className="flex items-center justify-between">
+        {/* ── Header ── */}
+        <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-semibold text-white">Son Maçlar</h2>
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-gray-500">{matches.length} maç</span>
-            <button
-              onClick={fetchMatches}
-              disabled={loading}
-              className="rounded-lg border border-gray-700 px-3 py-1 text-xs text-gray-400 transition-colors hover:text-white disabled:opacity-40"
-            >
-              {loading ? "Yükleniyor…" : "Yenile"}
-            </button>
-          </div>
+
+          {selecting ? (
+            /* Selection mode toolbar */
+            <div className="flex items-center gap-2">
+              <button
+                onClick={allSelected ? clearSelection : selectAll}
+                className="rounded-lg border border-gray-700 px-3 py-1 text-xs text-gray-400 transition-colors hover:text-white"
+              >
+                {allSelected ? "Hiçbirini Seçme" : "Tümünü Seç"}
+              </button>
+              {selectedIds.size > 0 && (
+                <button
+                  onClick={deleteSelected}
+                  disabled={bulkDeleting}
+                  className="rounded-lg border border-red-700 bg-red-900/30 px-3 py-1 text-xs font-medium text-red-400 transition-colors hover:bg-red-900/60 hover:text-red-300 disabled:opacity-50"
+                >
+                  {bulkDeleting ? "Siliniyor…" : `Seçilenleri Sil (${selectedIds.size})`}
+                </button>
+              )}
+              <button
+                onClick={exitSelecting}
+                disabled={bulkDeleting}
+                className="rounded-lg border border-gray-700 px-3 py-1 text-xs text-gray-400 transition-colors hover:text-white"
+              >
+                İptal
+              </button>
+            </div>
+          ) : (
+            /* Normal mode toolbar */
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-500">{matches.length} maç</span>
+              <button
+                onClick={fetchMatches}
+                disabled={loading}
+                className="rounded-lg border border-gray-700 px-3 py-1 text-xs text-gray-400 transition-colors hover:text-white disabled:opacity-40"
+              >
+                {loading ? "Yükleniyor…" : "Yenile"}
+              </button>
+              {matches.length > 0 && (
+                <>
+                  <button
+                    onClick={() => setSelecting(true)}
+                    className="rounded-lg border border-gray-700 px-3 py-1 text-xs text-gray-400 transition-colors hover:text-white"
+                  >
+                    Seç
+                  </button>
+                  {confirmDeleteAll ? (
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-gray-400">Tümü silinsin mi?</span>
+                      <button
+                        onClick={deleteAll}
+                        disabled={bulkDeleting}
+                        className="rounded px-2 py-0.5 text-xs font-medium bg-red-600 text-white hover:bg-red-500 disabled:opacity-50"
+                      >
+                        {bulkDeleting ? "Siliniyor…" : "Evet"}
+                      </button>
+                      <button
+                        onClick={() => setConfirmDeleteAll(false)}
+                        disabled={bulkDeleting}
+                        className="rounded px-2 py-0.5 text-xs font-medium text-gray-400 hover:text-white"
+                      >
+                        İptal
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setConfirmDeleteAll(true)}
+                      className="rounded-lg border border-red-900 px-3 py-1 text-xs text-red-500 transition-colors hover:border-red-700 hover:text-red-400"
+                    >
+                      Hepsini Sil
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </div>
 
+        {/* ── List ── */}
         {loading && matches.length === 0 ? (
           <LoadingState />
         ) : matches.length === 0 ? (
@@ -67,7 +181,14 @@ export function MatchListSection() {
         ) : (
           <div className="space-y-3">
             {matches.map((match) => (
-              <MatchCard key={match.id} match={match} onDeleted={fetchMatches} />
+              <MatchCard
+                key={match.id}
+                match={match}
+                onDeleted={fetchMatches}
+                selecting={selecting}
+                selected={selectedIds.has(match.id)}
+                onToggleSelect={() => toggleSelect(match.id)}
+              />
             ))}
           </div>
         )}
@@ -78,15 +199,48 @@ export function MatchListSection() {
 
 // ── MatchCard ─────────────────────────────────────────────────────────────────
 
-function MatchCard({ match, onDeleted }: { match: MatchListItem; onDeleted: () => void }) {
+interface MatchCardProps {
+  match: MatchListItem;
+  onDeleted: () => void;
+  selecting: boolean;
+  selected: boolean;
+  onToggleSelect: () => void;
+}
+
+function MatchCard({ match, onDeleted, selecting, selected, onToggleSelect }: MatchCardProps) {
   const statusLabel =
     STATUS_LABELS[match.status] ?? match.status;
   const statusColor =
     STATUS_COLORS[match.status] ?? "bg-gray-800 text-gray-400 border-gray-700";
 
   return (
-    <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
+    <div
+      className={`rounded-xl border bg-gray-900 p-5 transition-colors ${
+        selecting && selected
+          ? "border-blue-600"
+          : "border-gray-800"
+      }`}
+    >
       <div className="flex items-start justify-between gap-4">
+        {/* Checkbox (selection mode) */}
+        {selecting && (
+          <button
+            onClick={onToggleSelect}
+            className="mt-0.5 shrink-0"
+            aria-label="Seç"
+          >
+            <span
+              className={`flex h-4 w-4 items-center justify-center rounded border text-xs ${
+                selected
+                  ? "border-blue-500 bg-blue-600 text-white"
+                  : "border-gray-600"
+              }`}
+            >
+              {selected && "✓"}
+            </span>
+          </button>
+        )}
+
         {/* Match Info */}
         <div className="min-w-0 flex-1 space-y-2">
           <MatchTeams match={match} />
@@ -100,7 +254,9 @@ function MatchCard({ match, onDeleted }: { match: MatchListItem; onDeleted: () =
           >
             {statusLabel}
           </span>
-          <DeleteMatchButton matchId={match.id} onDeleted={onDeleted} />
+          {!selecting && (
+            <DeleteMatchButton matchId={match.id} onDeleted={onDeleted} />
+          )}
         </div>
       </div>
 
