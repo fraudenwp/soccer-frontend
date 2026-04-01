@@ -38,6 +38,7 @@ export interface PredictResponse {
 // ── Betting Analysis ──────────────────────────────────────────────────────────
 
 export type ModelChoice =
+  | "qwen/qwen3.6-plus-preview:free"
   | "google/gemini-2.5-flash"
   | "google/gemini-2.5-pro"
   | "anthropic/claude-sonnet-4.6"
