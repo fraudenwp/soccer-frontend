@@ -217,12 +217,20 @@ function PredictionSummary({
   );
 }
 
-// ── EmptyState ────────────────────────────────────────────────────────────────
+// ── EmptyState / LoadingState ─────────────────────────────────────────────────
 
 function EmptyState() {
   return (
     <div className="rounded-xl border border-dashed border-gray-800 py-12 text-center">
       <p className="text-sm text-gray-600">Henüz kayıtlı maç yok.</p>
+    </div>
+  );
+}
+
+function LoadingState() {
+  return (
+    <div className="rounded-xl border border-dashed border-gray-800 py-12 text-center">
+      <p className="text-sm text-gray-600">Yükleniyor…</p>
     </div>
   );
 }
