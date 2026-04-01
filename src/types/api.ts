@@ -129,6 +129,7 @@ export interface MatchListItem {
   actual_result: string | null;
   prediction_count: number;
   latest_prediction: PredictionRecord | null;
+  latest_analysis: AnalysisRecord | null;
   created_at: string;
 }
 

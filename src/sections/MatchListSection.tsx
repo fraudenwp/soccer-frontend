@@ -276,6 +276,13 @@ function MatchCard({ match, onDeleted, selecting, selected, onToggleSelect }: Ma
           <PredictionSummary prediction={match.latest_prediction} />
         </div>
       )}
+
+      {/* Analysis Row */}
+      {match.latest_analysis && (
+        <div className="mt-3">
+          <AnalysisSummary analysis={match.latest_analysis} />
+        </div>
+      )}
     </div>
   );
 }
@@ -378,6 +385,65 @@ function PredictionSummary({
             {prediction.is_correct ? "Doğru" : "Yanlış"}
           </span>
         </div>
+      )}
+    </div>
+  );
+}
+
+function AnalysisSummary({
+  analysis,
+}: {
+  analysis: NonNullable<MatchListItem["latest_analysis"]>;
+}) {
+  const CONFIDENCE_COLORS: Record<string, string> = {
+    "Yüksek": "text-emerald-400",
+    "Orta": "text-yellow-400",
+    "Düşük": "text-red-400",
+  };
+
+  return (
+    <div className="space-y-2">
+      {/* Final Pick */}
+      {analysis.final_pick_pick && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-gray-500">Öneri:</span>
+          <span className="rounded bg-gray-800 px-2 py-0.5 text-xs font-medium text-white">
+            {analysis.final_pick_market} — {analysis.final_pick_pick}
+          </span>
+          {!analysis.final_pick_recommended && (
+            <span className="rounded bg-red-900/40 px-2 py-0.5 text-xs text-red-400">
+              Oynanmaz
+            </span>
+          )}
+          {analysis.final_pick_reasoning && (
+            <span className="text-xs text-gray-500 italic">
+              {analysis.final_pick_reasoning}
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Bets */}
+      {analysis.bets.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {analysis.bets.map((bet, i) => (
+            <span
+              key={i}
+              className="inline-flex items-center gap-1 rounded border border-gray-700 bg-gray-800/50 px-2 py-0.5 text-xs"
+            >
+              <span className="text-gray-300">{bet.market}</span>
+              <span className="font-medium text-white">{bet.pick}</span>
+              <span className={CONFIDENCE_COLORS[bet.confidence] ?? "text-gray-400"}>
+                {bet.confidence}
+              </span>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Summary */}
+      {analysis.summary && (
+        <p className="text-xs leading-relaxed text-gray-500">{analysis.summary}</p>
       )}
     </div>
   );
