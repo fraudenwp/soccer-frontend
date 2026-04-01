@@ -1,5 +1,8 @@
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-const API_KEY = process.env.NEXT_PUBLIC_API_KEY ?? "";
+// NEXT_PUBLIC_API_KEY is available in the browser bundle.
+// API_KEY (no prefix) is the same value but available server-side only.
+const API_KEY =
+  process.env.NEXT_PUBLIC_API_KEY ?? process.env.API_KEY ?? "";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
