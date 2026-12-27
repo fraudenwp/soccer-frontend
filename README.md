@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SoccerAI Frontend
 
-## Getting Started
+Dashboard for [soccer-model](https://github.com/fraudenwp/soccer-model), a
+football match prediction API. The interface is in Turkish.
 
-First, run the development server:
+- Pick two teams and get win, draw and loss probabilities, expected goals and over/under 2.5
+- Fetch the matches of the day or the week and predict all of them
+- Ask a language model for a written analysis of a match
+- Enter real results and compare them with the predictions
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Running locally
+
+Start the API first, then create `.env.local`:
+
+```
+NEXT_PUBLIC_API_URL=http://localhost:8010
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+pnpm install
+pnpm dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open http://localhost:3005.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment variables
 
-## Learn More
+| Variable | |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Address of the API. Default `http://localhost:8000`; the compose file of soccer-model uses port 8010 |
+| `NEXT_PUBLIC_API_KEY` | Sent as `X-API-Key`. Needed only if the API has a key set |
+| `API_KEY` | The same key for server-side requests, used when `NEXT_PUBLIC_API_KEY` is empty |
+| `BASIC_AUTH_USER`, `BASIC_AUTH_PASSWORD` | Put the whole site behind a password. Off unless both are set |
 
-To learn more about Next.js, take a look at the following resources:
+`NEXT_PUBLIC_API_KEY` ends up in the browser, so every visitor can read it. On a
+public address, turn on basic auth as well.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 16 (App Router, Server Actions), React 19, TypeScript, Tailwind CSS 4.
